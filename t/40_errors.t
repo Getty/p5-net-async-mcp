@@ -4,6 +4,7 @@ use warnings;
 use Test2::V0;
 
 use IO::Async::Loop;
+use IO::Async::OS;
 
 use Net::Async::MCP::Transport::HTTP;
 use Net::Async::MCP::Transport::InProcess;
@@ -169,8 +170,12 @@ my $PROTOCOL_MESSAGE = 'MCP error -32602: Unsupported protocol version';
 
 # Stdio. The response has to come off the wire for this to prove anything, so
 # the subprocess is a JSON-RPC server of three lines that answers every request
-# with the same error.
-{
+# with the same error. IO::Async starts a subprocess only with a fork() of full
+# POSIX semantics, which MSWin32 has not, so both stdio sections skip there.
+subtest 'stdio transport, a JSON-RPC error' => sub {
+  skip_all 'POSIX fork() is not available, so IO::Async cannot start the stdio server'
+    unless IO::Async::OS->HAVE_POSIX_FORK;
+
   my $loop = IO::Async::Loop->new;
 
   my $transport = Net::Async::MCP::Transport::Stdio->new(
@@ -220,7 +225,7 @@ my $PROTOCOL_MESSAGE = 'MCP error -32602: Unsupported protocol version';
   is(scalar @failure, 1, 'and carries no category');
 
   $loop->remove($transport);
-}
+};
 
 # Stdio, a server that answers in shapes JSON-RPC does not have. The subprocess
 # is whatever the host was told to run, so what it writes is foreign input: an
@@ -229,7 +234,10 @@ my $PROTOCOL_MESSAGE = 'MCP error -32602: Unsupported protocol version';
 # pending forever - nor be read as success. Each request names the shape it
 # wants back as its method, so one subprocess serves every case, and the last
 # request proves the transport still answers after all of them.
-{
+subtest 'stdio transport, error shapes JSON-RPC does not have' => sub {
+  skip_all 'POSIX fork() is not available, so IO::Async cannot start the stdio server'
+    unless IO::Async::OS->HAVE_POSIX_FORK;
+
   my $loop = IO::Async::Loop->new;
 
   my $transport = Net::Async::MCP::Transport::Stdio->new(
@@ -317,7 +325,7 @@ my $PROTOCOL_MESSAGE = 'MCP error -32602: Unsupported protocol version';
 
   $transport->close->get;
   $loop->remove($transport);
-}
+};
 
 sub response {
   my ( $code, $content_type, $content ) = @_;

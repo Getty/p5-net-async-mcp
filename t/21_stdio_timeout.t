@@ -6,6 +6,7 @@ use Test2::V0;
 use Cwd qw( abs_path );
 use File::Basename qw( dirname );
 use IO::Async::Loop;
+use IO::Async::OS;
 use JSON::MaybeXS;
 use Net::Async::MCP;
 use Net::Async::MCP::Transport::Stdio;
@@ -15,7 +16,12 @@ use Time::HiRes qw( time );
 # one case nothing else here ends: the process does not exit, so no exit fails
 # the request, and without a limit the caller waits forever. None of this
 # needs MCP - the servers are hand-rolled.
-#
+
+# IO::Async starts a subprocess only with a fork() of full POSIX semantics, and
+# MSWin32 has none: adding the transport to the loop dies in IO::Async::Process.
+skip_all 'POSIX fork() is not available, so IO::Async cannot start the stdio server'
+  unless IO::Async::OS->HAVE_POSIX_FORK;
+
 # A client that waits for an answer that never comes hangs rather than fails;
 # the alarm turns that into a failure of this file.
 alarm 60;

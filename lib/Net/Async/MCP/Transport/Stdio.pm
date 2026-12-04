@@ -50,6 +50,14 @@ for a response it is not part of.
 This transport is selected automatically by L<Net::Async::MCP> when constructed
 with a C<command> argument.
 
+The transport needs a platform where L<IO::Async> can start a subprocess: a
+C<fork()> with full POSIX semantics, as C<HAVE_POSIX_FORK> of L<IO::Async::OS>
+reports it. MSWin32 has none, so the transport is not available there, and
+adding it - or a client constructed with C<command> - to a loop dies with
+L<IO::Async>'s C<POSIX fork() is not available>. A server on such a platform
+is reached over HTTP (C<url>) or, for a Perl L<MCP::Server>, in process
+(C<server>).
+
 =cut
 
 sub _init {

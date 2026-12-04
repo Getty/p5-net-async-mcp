@@ -1,4 +1,7 @@
 {{$NEXT}}
+  - The stdio transport is documented as unavailable on MSWin32, where
+    IO::Async cannot start a subprocess, and the tests that need one skip
+    there instead of failing.
 
 0.007     2026-10-22 15:43:38Z
   - The client now reaches servers that answer only the initialize handshake

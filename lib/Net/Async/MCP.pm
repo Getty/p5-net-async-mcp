@@ -77,7 +77,8 @@ process. See L<Net::Async::MCP::Transport::InProcess>.
 
 =item * B<Stdio> - Subprocess communication over stdin/stdout using
 newline-delimited JSON-RPC. Works with any MCP server implementation (Perl,
-Node.js, Python, etc.). See L<Net::Async::MCP::Transport::Stdio>.
+Node.js, Python, etc.). Not available on MSWin32, where L<IO::Async> cannot
+start a subprocess. See L<Net::Async::MCP::Transport::Stdio>.
 
 =item * B<HTTP> - Streamable HTTP transport for remote MCP servers. Supports
 both JSON and SSE responses. See L<Net::Async::MCP::Transport::HTTP>.

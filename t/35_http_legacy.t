@@ -7,6 +7,7 @@ use Cwd qw( abs_path );
 use File::Basename qw( dirname );
 use Future;
 use IO::Async::Loop;
+use IO::Async::OS;
 use IO::Async::Process;
 use IO::Socket::INET;
 use JSON::MaybeXS;
@@ -29,6 +30,12 @@ skip_all 'Net::Async::HTTP and HTTP::Message are required for the HTTP transport
 # takes SIGCHLD over from IO::Async.
 skip_all 'Mojolicious is required for the legacy HTTP test server'
   unless system($^X, '-MMojolicious', '-e', '1') == 0;
+
+# The transport needs no subprocess, but the test server is one, started as an
+# IO::Async::Process - and IO::Async starts a subprocess only with a fork() of
+# full POSIX semantics, which MSWin32 has not.
+skip_all 'POSIX fork() is not available, so IO::Async cannot start the test server'
+  unless IO::Async::OS->HAVE_POSIX_FORK;
 
 # A client waiting for an answer that never comes hangs rather than fails.
 alarm 120;

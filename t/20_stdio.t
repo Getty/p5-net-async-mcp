@@ -4,6 +4,7 @@ use warnings;
 use Test2::V0;
 
 use IO::Async::Loop;
+use IO::Async::OS;
 use JSON::MaybeXS;
 use Net::Async::MCP;
 use Net::Async::MCP::Transport::Stdio;
@@ -19,6 +20,12 @@ my $server_script = dirname(__FILE__) . '/bin/test_mcp_server.pl';
 # coming - so the absence has to be found here rather than on the first one.
 skip_all 'MCP is required for the stdio transport tests'
   unless eval { require MCP::Server; 1 };
+
+# IO::Async starts a subprocess only with a fork() of full POSIX semantics, and
+# MSWin32 has none: adding the transport to the loop dies in IO::Async::Process.
+# A limit of the platform, which no transport built on IO::Async gets past.
+skip_all 'POSIX fork() is not available, so IO::Async cannot start the stdio server'
+  unless IO::Async::OS->HAVE_POSIX_FORK;
 
 # Create MCP client with Stdio transport
 my $loop = IO::Async::Loop->new;

@@ -7,6 +7,7 @@ use Cwd qw( abs_path realpath );
 use File::Basename qw( dirname );
 use File::Temp;
 use IO::Async::Loop;
+use IO::Async::OS;
 use JSON::MaybeXS;
 use Net::Async::MCP;
 use Time::HiRes qw( time );
@@ -16,9 +17,15 @@ use Time::HiRes qw( time );
 # speaks nothing else: it refuses server/discover the way legacy servers do,
 # and refuses every request until notifications/initialized has arrived, so a
 # client that skips any part of the handshake fails here. It needs no part of
-# MCP, so nothing in this file skips but the one block that pins a legacy
-# revision against the Perl MCP::Server.
-#
+# MCP, so without MCP nothing in this file skips but the one block that pins a
+# legacy revision against the Perl MCP::Server.
+
+# Every server here is a subprocess, and IO::Async starts one only with a
+# fork() of full POSIX semantics, which MSWin32 has not: adding a stdio client
+# to the loop dies in IO::Async::Process.
+skip_all 'POSIX fork() is not available, so IO::Async cannot start the stdio server'
+  unless IO::Async::OS->HAVE_POSIX_FORK;
+
 # A client that waits for an answer that never comes hangs rather than fails;
 # the alarm turns that into a failure of this file.
 alarm 120;
