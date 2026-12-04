@@ -100,8 +100,8 @@ number, an array, a hash without `code` — fails without category as `MCP {stdi
 - **The tool-header cache serves only mirroring bindings.** `call_tool` resolves the `x-mcp-header` annotations from the tool's input schema; a transport that does not mirror
   headers never fetches a tool list for it.
 - **Weak references across the client/transport edge.** The client holds the transport, so the transport must not hold the client.
-- **Single `$VERSION`.** `dist.ini` has `version_finder = :MainModule`: `our $VERSION` lives only in `lib/Net/Async/MCP.pm`, the transport modules and `JSONRPC` deliberately carry none. This diverges from the general `[@Author::GETTY]` convention (skill
-  `getty-perl-release-author-getty`) and is intentional.
+- **Every module carries its own `$VERSION`.** Each file under `lib/` has `our $VERSION` at the next, unreleased version, as the `[@Author::GETTY]` convention asks (skill
+  `getty-perl-release-author-getty`) — a new module gets one too. `dist.ini` keeps `version_finder = :MainModule`: the distribution's version is read from `lib/Net/Async/MCP.pm`.
 
 ## Traps — what breaks silently
 
@@ -128,7 +128,7 @@ number, an array, a hash without `code` — fails without category as `MCP {stdi
 ```bash
 prove -lr t                    # the whole suite, offline
 prove -lv t/30_http.t          # one file
-dzil build                     # checks the single-$VERSION style via MetaProvides
+dzil build                     # META provides lists every module with its $VERSION
 ```
 
 Everything runs offline. The suite needs `MCP` (the in-process, client and stdio files skip without it), `HTTP::Message` (the HTTP files) and `Mojolicious` (the legacy HTTP test
