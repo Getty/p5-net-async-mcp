@@ -1,0 +1,38 @@
+---
+claimed_at: 2026-12-04T11:40:00Z
+claimed_by: ct-1204
+class: standard
+completed: 2026-12-04T11:40:00Z
+created: 2026-12-04T09:04:11Z
+id: 41
+priority: high
+started: 2026-12-04T11:40:00Z
+status: done
+tags:
+- cpantesters
+- tests
+title: '0.007 CPAN Testers: the FAIL reports of Net-Async-MCP 0.007'
+updated: 2026-12-04T11:40:00Z
+---
+
+Net-Async-MCP 0.007 on CPAN Testers (2026-12-04): 3 FAIL, 141 PASS. The causes below are grouped by the first failing file and its first message; they are leads, not findings.
+
+Groups (count, first failing file :: first message; perl/OS):
+  2x t/20_stdio.t :: POSIX fork() is not available at …/IO/Async/Process.pm line N.
+     5.24.4/MSWin32, 5.42.3/MSWin32
+  1x t/20_stdio.t :: POSIX fork() is not available at C:…/IO/Async/Process.pm line N.
+     5.42.3/MSWin32
+
+Coordinator's reading: Windows: the stdio tests die in IO::Async::Process ("POSIX fork() is not available"). If the stdio transport cannot work on MSWin32 at all, skip exactly those tests there with that reason and say so in the POD; if it can (IO::Async on Windows without fork), make it.
+
+Done: every cause either fixed here (test red before, green after) or shown to be fixed on main already (name the commit) or a genuine platform limit (skip with reason, only there). Full suite green.
+
+2026-12-04 11:21 WIP: cause reproduced on Linux. IO::Async::Loop->fork croaks 'POSIX fork() is not available' when IO::Async::OS->HAVE_POSIX_FORK is false - a constant that is 0 on MSWin32 (IO::Async::OS::MSWin32) and !$ENV{IO_ASYNC_NO_FORK} elsewhere. IO_ASYNC_NO_FORK=1 prove -lr t/ fails exactly the five files of the Windows reports (20_stdio, 21_stdio_timeout, 25_legacy, 35_http_legacy, 40_errors after test 35), same message, Tests=358. IO::Async::Process -> spawn_child -> Loop->fork has no non-fork path, so IO::Async cannot spawn a subprocess on MSWin32 at all: a genuine platform limit for the stdio transport. Plan: skip exactly the subprocess-bound tests when HAVE_POSIX_FORK is false, say so in the stdio POD.
+
+2026-12-04 11:24 Decision (worker): genuine platform limit, no lib behaviour change. IO::Async has no non-fork path to start a subprocess (IO::Async 0.78, our floor, already has IO::Async::OS->HAVE_POSIX_FORK = 0 on MSWin32; IO::Async's own process tests skip on exactly that constant). An own Windows spawner (Win32::Process + socket handles as stdio) would be a new transport implementation nobody here can run or verify. On MSWin32 $loop->add($mcp) with command already dies loudly with IO::Async's 'POSIX fork() is not available', so no extra check in lib. Skip condition is IO::Async::OS->HAVE_POSIX_FORK, the very constant IO::Async::Loop->fork croaks on - nothing broader than $^O. Skipped: t/20_stdio.t, t/21_stdio_timeout.t, t/25_legacy.t (all stdio), t/35_http_legacy.t (its test server is an IO::Async::Process), and in t/40_errors.t only the two stdio sections (now subtests with skip_all). With IO_ASYNC_NO_FORK=1: Files=11 Tests=361 PASS (was 5 files dubious). POD note on Stdio + main DESCRIPTION in progress (doc-writer).
+
+2026-12-04 11:24 Also found: skill net-async-mcp-core still says the transport modules and JSONRPC carry no $VERSION (single-$VERSION :MainModule style), but since 4ee958b every module under lib/ has its own our $VERSION = '0.008'. The skill text is stale (repo-owned skill, .claude/skills/net-async-mcp-core).
+
+2026-12-04 11:32 Done, platform skip: a33a4c5 on branch ct-1204 (Skip the stdio tests where IO::Async cannot fork). Cause: IO::Async::Process -> Loop->fork croaks unless IO::Async::OS->HAVE_POSIX_FORK, which is 0 on MSWin32 - no non-fork spawn path in IO::Async, so the stdio transport cannot run there. Skips only under that constant: t/20_stdio.t, t/21_stdio_timeout.t, t/25_legacy.t, t/35_http_legacy.t (server is an IO::Async::Process), the two stdio subtests of t/40_errors.t. POD: Transport::Stdio DESCRIPTION + Net::Async::MCP Stdio item say it is not available on MSWin32. Changes entry under {{$NEXT}}. Verified: IO_ASYNC_NO_FORK=1 prove -lr t/ red before (the 5 files of the reports, same message) / PASS after (Files=11 Tests=361); prove -lr t/ PASS (Files=11 Tests=582, no skips); dzil build clean, woven POD podchecker OK. Not run: Windows itself and older perls (change is version-independent; IO::Async 0.78 floor has the constant) - for bin/smoke + the Windows smoker.
+
+2026-12-04 11:35 Also-found resolved on coordinator's request: 7c60b9c on ct-1204 (Say in the core skill that every module has its own $VERSION). .claude/skills/net-async-mcp-core/SKILL.md (tracked in the repo, not skilletor-managed): invariant now says every module under lib/ carries its own our $VERSION (since 4ee958b; dzil build lists all five with 0.008 in META provides), version_finder = :MainModule only names where the dist version is read; the dzil build command line no longer claims a single-$VERSION check. No Changes entry. Also found, not touched (outside the request): the same stale single-$VERSION claim stands in CLAUDE.md (line 8), .claude/rules/net-async-mcp-rules.md (line 35), .claude/agents/net-async-mcp-worker.md (line 16) and .claude/agents/net-async-mcp-release-manager.md (description + audit item 3, which tells the auditor that transports must carry NO $VERSION - a release audit from it would flag the five per-module $VERSIONs).
