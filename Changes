@@ -1,5 +1,7 @@
 {{$NEXT}}
-  - Requires parent, which the modules use; perl ships it from 5.10.1 on.
+  - The distribution now requires perl 5.016, which Future::AsyncAwait
+    needs, so older perls stop at configure time instead of failing on
+    their dependencies.
   - The stdio transport is documented as unavailable on MSWin32, where
     IO::Async cannot start a subprocess, and the tests that need one skip
     there instead of failing.

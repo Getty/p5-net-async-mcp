@@ -1,8 +1,8 @@
+requires 'perl', '5.016';
 requires 'Future', '0.49';
 requires 'Future::AsyncAwait', '0.66';
 requires 'IO::Async', '0.78';
 requires 'JSON::MaybeXS';
-requires 'parent';
 recommends 'HTTP::Message';
 recommends 'MCP', '0.15';
 recommends 'Net::Async::HTTP';
