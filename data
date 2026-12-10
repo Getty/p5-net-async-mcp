@@ -1,0 +1,29 @@
+---
+claimed_at: 2026-12-10T05:23:59Z
+claimed_by: ct-1210
+class: standard
+completed: 2026-12-10T05:23:59Z
+created: 2026-12-04T11:40:31Z
+id: 42
+priority: medium
+started: 2026-12-10T05:18:03Z
+status: done
+tags:
+- tooling
+- docs
+title: Agent files still say the transports carry no $VERSION
+updated: 2026-12-10T05:23:59Z
+---
+
+Every module now carries its own $VERSION, and the core skill says so. Four repo-owned files still claim the opposite:
+
+- CLAUDE.md line 8
+- .claude/rules/net-async-mcp-rules.md line 35
+- .claude/agents/net-async-mcp-worker.md line 16
+- .claude/agents/net-async-mcp-release-manager.md: the description and audit item 3
+
+The release manager matters most. Its audit item 3 requires the transports to carry no $VERSION, so a release audit run from it would flag the five per-module $VERSIONs as a violation.
+
+Done when all four say that every module has its own $VERSION, and the release audit checks that these versions agree instead of checking that they are absent. None of the four files is managed by skilletor.
+
+2026-12-10 05:21 Commit 716bd4a on branch ct-1210.
