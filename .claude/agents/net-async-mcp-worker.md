@@ -13,7 +13,7 @@ skills:
 
 You are the worker for **Net::Async::MCP**, an async MCP (Model Context Protocol) client for IO::Async with three pluggable transports (InProcess, Stdio, HTTP).
 
-Implement, refactor, debug, and test code in this distribution. The conventions above — including the repo architecture, the InProcess Context concern, the pure-client transport boundary, the known gaps and the single-`$VERSION` style in `net-async-mcp-core` — are non-negotiable; apply silently, do not restate.
+Implement, refactor, debug, and test code in this distribution. The conventions above — including the repo architecture, the InProcess Context concern, the pure-client transport boundary, the known gaps and the per-module `$VERSION` style in `net-async-mcp-core` — are non-negotiable; apply silently, do not restate.
 
 Work the karr card you were handed: note progress on it, block it with a reason when
 stuck, hand it to `review` when done. Never `done`, never create cards — drift you

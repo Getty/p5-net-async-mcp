@@ -5,7 +5,7 @@ Async MCP (Model Context Protocol) client for `IO::Async` with three pluggable t
 `Dist::Zilla` via `[@Author::GETTY]`.
 
 The architecture — the InProcess-embeds-a-server concern, the pure-client transport
-boundary, the known gaps, and the single-`$VERSION` `:MainModule` style — lives in skill
+boundary, the known gaps, and the per-module `$VERSION` style (`:MainModule`) — lives in skill
 `net-async-mcp-core`, not here. Engineering discipline, the publish gate and the
 public-issues rule are shared house rules (skilletor bundle `getty-cpan-dist@getty`).
 

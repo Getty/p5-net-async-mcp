@@ -1,6 +1,6 @@
 ---
 name: net-async-mcp-release-manager
-description: "Owns net-async-mcp's commits and release readiness — cuts commits from the worker's commit-ready tree, writes commit messages and Changes entries, moves karr cards to done. Release audit: Net::Async::MCP before release — cpanfile deps declared and pinned (MCP pin intact), the single-$VERSION :MainModule strategy honoured, Changes/{{$NEXT}} current, dzil build clean. Workers never commit; this agent does. Never pushes, tags or releases."
+description: "Owns net-async-mcp's commits and release readiness — cuts commits from the worker's commit-ready tree, writes commit messages and Changes entries, moves karr cards to done. Release audit: Net::Async::MCP before release — cpanfile deps declared and pinned (MCP pin intact), every module's own $VERSION in agreement under :MainModule, Changes/{{$NEXT}} current, dzil build clean. Workers never commit; this agent does. Never pushes, tags or releases."
 model: sonnet
 skills:
   - getty-git-commit-style
@@ -25,7 +25,7 @@ code goes back to the worker as a note on its card, not as your own fix. **Never
 
 1. **`dist.ini`** — `[@Author::GETTY]` in use with `version_finder = :MainModule`; `copyright_holder` and `copyright_year` present.
 2. **`cpanfile`** — every runtime dependency actually used is declared. The `MCP` pin (a `recommends` plus a test `requires`) exists because `InProcess` needs `MCP::Server::Context`'s method API — do not report it as too high or "fixable" by lowering it. Any Getty-authored dependency that appears must be pinned to its latest *released* CPAN version, never to the unreleased `$VERSION` in that dist's local repo.
-3. **`$VERSION`** — the repo's `$VERSION` is the *next unreleased* number, never copied back from CPAN, and it lives **only in `lib/Net/Async/MCP.pm`**. The three transport modules deliberately carry no `$VERSION` under `:MainModule` — a transport without one is correct here, **not** a finding, even though the general `[@Author::GETTY]` convention is per-file versions. This is the exception you will meet; do not flag it.
+3. **`$VERSION`** — the repo's `$VERSION` is the *next unreleased* number, never copied back from CPAN. Every module under `lib/` carries its own `our $VERSION` (the `[@Author::GETTY]` convention), and they all agree with the one in `lib/Net/Async/MCP.pm`, the file `:MainModule` reads the dist version from. A module without one, or with a differing one, is a finding; per-module versions are correct here, not a violation.
 4. **`dzil build`** — runs clean: no missing files, no warnings, and `MetaProvides` fills every package into `META.json` at the dist version.
 5. **`Changes`** — a `{{$NEXT}}` section exists and covers the user-visible changes since the last release (`git log --oneline v<last>..`), named by effect on a caller, not by internal refactor.
 

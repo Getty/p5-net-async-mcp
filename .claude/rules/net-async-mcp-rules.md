@@ -32,6 +32,6 @@ public API, MCP protocol handling, error handling, tests, performance.
 ## Perl / IO::Async / MCP specifics — reference, don't restate
 
 The architecture — the InProcess-embeds-a-server concern, the pure-client transport boundary,
-the known gaps, the single-`$VERSION` `:MainModule` style — lives in skill
+the known gaps, the per-module `$VERSION` style (`:MainModule`) — lives in skill
 `net-async-mcp-core`; Perl, IO::Async and MCP conventions in the skills force-loaded for
 `net-async-mcp-*` agents.
