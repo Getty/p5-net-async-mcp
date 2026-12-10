@@ -1,0 +1,29 @@
+---
+claimed_at: 2026-12-10T05:24:05Z
+claimed_by: ct-1210
+class: standard
+completed: 2026-12-10T05:24:05Z
+created: 2026-12-10T05:17:43Z
+id: 43
+priority: high
+started: 2026-12-10T05:18:10Z
+status: done
+tags:
+- release
+- cpanfile
+title: Declare perl 5.016 as the minimum, drop the parent requirement
+updated: 2026-12-10T05:24:05Z
+---
+
+The dist declares no minimum perl, neither in the cpanfile nor in META. Smokers on perl 5.8-5.14 therefore try it and fail on dependencies. The modules use async/await from Future::AsyncAwait, which requires perl 5.016 (IO::Async alone would be 5.014), so 5.016 is the real floor.
+
+Do:
+- cpanfile: first line `requires 'perl', '5.016';` (sibling pattern: p5-www-openbao, p5-www-dnsmadeeasy).
+- Remove `requires 'parent'` again: parent is core since 5.10.1, so the declared perl covers it.
+- A test holds the floor (e.g. t/cpanfile.t like p5-www-openbao), red before the cpanfile change.
+- Changes under {{$NEXT}}: replace the line about parent with one saying the dist now requires perl 5.016, which Future::AsyncAwait needs (no card ids in Changes).
+- Check that `dzil build` puts `"perl" : "5.016"` into META.json runtime requires.
+
+Done when the cpanfile and META declare perl 5.016, parent is gone from the cpanfile, the test holds the floor and the suite is green.
+
+2026-12-10 05:21 Commit f0f2b05 on branch ct-1210. Test t/cpanfile.t red before (2/2 failed), green after; full suite 584 tests pass; dzil build META runtime requires perl 5.016.
